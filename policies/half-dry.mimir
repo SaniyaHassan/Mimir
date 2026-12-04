@@ -1,0 +1,3 @@
+# The paper's MAD-50 baseline: once half the plant-available water is used,
+# fill the soil back up to field capacity.
+RULE "Half dry, fill it up" WHEN dryness >= 50 % THEN water TO full

@@ -1,0 +1,7 @@
+# A policy with mistakes on purpose, to show error recovery.
+RULE "Half dry"        WHEN dryness >= 50 % THEN water TO full
+RULE "Typo in >="      WHEN soil >> 3 mm THEN hold
+RULE "Stray symbol"    WHEN demand > 6 mm @ THEN hold
+RULE "Unknown word"    WHEN humidity > 80 % THEN hold
+RULE "Wrong unit"      WHEN dryness >= 50 mm THEN hold
+RULE "Rain on the way" WHEN forecast >= 10 mm THEN hold

@@ -1,0 +1,25 @@
+# Mimir watering plan for one field.
+# Rules only suggest. The engine checks every suggestion against the soil's
+# water balance, picks one, and caps it at "room" before the valves open.
+# dryness = how much of the plant-available water is used up, in %.
+
+# The paper's two baselines (MAD-50 and ET-Replace), written as rules
+RULE "Half dry, fill it up" WHEN dryness >= 50 % THEN water TO full
+RULE "Daily top-up"        WHEN elapsed >= 24 h THEN water used
+
+# Keep the crop alive, and don't waste water
+RULE "Wilting guard"   WHEN soil <= wilting + 5 mm THEN water TO full PRIORITY 1
+RULE "Rain on the way" WHEN forecast >= 10 mm THEN hold
+RULE "Already full"    WHEN soil >= 0.9 * full THEN hold
+RULE "Flood warning"   WHEN forecast > 25 mm THEN hold, warn "runoff risk"
+
+# Crop stages
+RULE "Hot day in bloom" WHEN demand > 6 mm AND stage = flowering
+                        THEN water demand + 2 mm
+RULE "Young plants"     WHEN stage = seedling AND dryness >= 30 % THEN water 5 mm
+RULE "End of season"    WHEN stage = ripening AND dryness >= 40 %
+                        THEN water 0.5 * demand
+
+# A broken soil sensor: let the automatic failsafe controller decide
+RULE "Sensor check" WHEN NOT moisture BETWEEN 0 AND 0.6
+                    THEN failsafe, warn "soil sensor out of range" PRIORITY 1

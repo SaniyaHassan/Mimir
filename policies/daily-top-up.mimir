@@ -1,0 +1,3 @@
+# The paper's ET-Replace baseline: once a day, put back the water the crop
+# used since the last watering.
+RULE "Daily top-up" WHEN elapsed >= 24 h THEN water used
