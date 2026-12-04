@@ -1,0 +1,226 @@
+.
++-- JUnit Jupiter [OK]
+| +-- WaterBalanceTest [OK]
+| | +-- excessAboveFieldCapacityDrains() [OK]
+| | +-- effectiveRainBranchesMeetAt250() [OK]
+| | +-- gateClampsIntoFeasibleInterval() [OK]
+| | +-- nextStorageFollowsTheBalance() [OK]
+| | +-- effectiveRainUsesHighBranchAbove250() [OK]
+| | +-- noDrainageExactlyAtFieldCapacity() [OK]
+| | +-- storageBelowWiltingPointIsAViolationEachHour() [OK]
+| | +-- rolloutWithoutIrrigationLosesEt() [OK]
+| | +-- overIrrigationIsAViolation() [OK]
+| | +-- rolloutRejectsEmptyHorizon() [OK]
+| | +-- iMaxIsRoomLeftAfterExpectedRain() [OK]
+| | +-- noDrainageBelowFieldCapacity() [OK]
+| | +-- costChargesWaterUse() [OK]
+| | +-- effectiveRainUsesLowBranchBelow250() [OK]
+| | +-- nextStorageNeverGoesNegative() [OK]
+| | +-- effectiveRainIsZeroForNoRain() [OK]
+| | +-- costChargesStress() [OK]
+| | '-- effectiveRainRejectsNegativeRain() [OK]
+| +-- DecisionEngineTest [OK]
+| | +-- decisionNeverExceedsImax() [OK]
+| | +-- reviseStopsAfterTheRoundBudget() [OK]
+| | +-- dslProposerUsesOnlyTheMostImportantTier() [OK]
+| | +-- dslProposerFallbackWinsOverEverything() [X] java.lang.AssertionError
+| | +-- dryZoneWithoutAnchorsStillGetsWaterFromTheSearch() [OK]
+| | +-- inputComputesDerivedVariables() [OK]
+| | +-- skipCountsAsAZeroAnchor() [OK]
+| | +-- selectionPrefersFewerViolationsOverLowerCost() [OK]
+| | +-- persistenceForecastReducesImax() [OK]
+| | +-- reviseAcceptsACleanAnchorImmediately() [OK]
+| | +-- reviseClampsAnAnchorAboveImaxInOneRound() [OK]
+| | +-- fullZoneGetsNoWater() [OK]
+| | '-- decisionRecordsTheProposalAndCandidates() [OK]
+| +-- WebhookProposerTest [OK]
+| | +-- negativeReplyIsPassedOnForTheGateToClamp() [OK]
+| | +-- requestCarriesStateAndDslSuggestion() [OK]
+| | +-- validReplyBecomesTheAnchor() [OK]
+| | +-- dslFallbackSkipsTheWebhook() [X] java.lang.AssertionError
+| | +-- transportFailureFallsBackToTheDsl() [OK]
+| | +-- numberSentAsStringIsAccepted() [OK]
+| | +-- malformedRepliesFallBackToTheDsl() [OK]
+| | '-- replyNestedAsEscapedStringIsAccepted() [OK]
+| +-- ModelTest [OK]
+| | +-- cropStageFollowsSeasonFractions() [OK]
+| | +-- eventLogRejectsGrantAboveChoice() [OK]
+| | +-- loamProfileConvertsToMillimetres() [OK]
+| | +-- telemetryRecordValidatesWeatherButAcceptsAnySensorReading() [OK]
+| | +-- eventLogListsCannotBeChangedOnTheWayOut() [OK]
+| | +-- soilProfileRejectsInvalidParameters() [OK]
+| | '-- eventLogCopiesListsOnTheWayIn() [OK]
+| +-- PolicyLoaderTest [OK]
+| | +-- priorityOutsideOneToTenIsRejected() [OK]
+| | +-- invalidCategoryValueIsSemanticError() [OK]
+| | +-- irrigateToNeedsAStorageLevelVariable() [OK]
+| | +-- unitMismatchIsSemanticError() [OK]
+| | +-- brokenFirstAndLastRulesAreSkipped() [OK]
+| | +-- emptySourceGivesEmptyPolicy() [OK]
+| | +-- parenthesesOverridePrecedence() [OK]
+| | +-- notAppliesToWholeBetween() [OK]
+| | +-- unaryMinusIsSupported() [OK]
+| | +-- andBindsTighterThanOr() [OK]
+| | +-- multiplicationBindsTighterThanAddition() [OK]
+| | +-- actionsAreKeptInOrder() [OK]
+| | +-- priorityDefaultsToTenAndCanBeSet() [OK]
+| | +-- betweenConsumesItsOwnAnd() [OK]
+| | +-- groupedConditionOverridesPrecedence() [OK]
+| | +-- brokenRuleInTheMiddleIsSkippedAndOthersLoad() [OK]
+| | +-- commentsAndBlankLinesAreIgnored() [OK]
+| | +-- unitlessQuantityIsAcceptedAgainstAnyVariable() [OK]
+| | +-- unknownVariableIsSemanticError() [OK]
+| | +-- categoryTestIsSupported() [OK]
+| | +-- diagnosticsAreOrderedByLine() [OK]
+| | +-- defaultPolicyLoadsTenRulesWithoutDiagnostics() [OK]
+| | +-- brokenPolicyFileKeepsOnlyValidRules() [OK]
+| | +-- numericVariableCannotBeUsedAsCategory() [OK]
+| | +-- irrigateToAndIrrigateAmountBuildDifferentActions() [OK]
+| | +-- categoryVariableCannotBeComparedNumerically() [OK]
+| | +-- lexerErrorReportsLineAndColumn() [OK]
+| | +-- returnedRuleListCannotBeModified() [OK]
+| | +-- duplicateRuleNameIsSemanticError() [OK]
+| | +-- emptyAlertMessageIsRejected() [OK]
+| | '-- percentQuantityKeepsItsValue() [OK]
+| +-- EvaluatorTest [OK]
+| | +-- firingsComeBackInRuleOrder() [OK]
+| | +-- wiltingGuardFiresAtWiltingPointPlusFive() [OK]
+| | +-- divisionByZeroYieldsNoFiringInsteadOfCrashing() [OK]
+| | +-- missingVariableIsRejected() [OK]
+| | +-- etReplaceFiresAfterTwentyFourHoursWithAccumulatedEt() [OK]
+| | +-- contextDoesNotExposeItsMaps() [OK]
+| | +-- rainExpectedSkipsFromTenMillimetres() [OK]
+| | +-- sensorFaultFiresOutsideInclusiveRange() [OK]
+| | +-- calmZoneFiresNothing() [OK]
+| | +-- runoffRiskSkipsAndAlertsAboveTwentyFive() [OK]
+| | +-- nearCapacitySkipsAtNinetyPercentOfFieldCapacity() [OK]
+| | +-- earlyStageGivesFiveMillimetresFromThirtyPercent() [OK]
+| | +-- lateSeasonGivesHalfOfEt() [OK]
+| | +-- heatFloweringNeedsBothHighEtAndFlowering() [OK]
+| | '-- mad50FiresAtFiftyPercentAndRefillsToFieldCapacity() [OK]
+| +-- ConcurrencyTest [OK]
+| | +-- sharedBudgetCapsTotalIrrigation() [OK]
+| | +-- budgetGrantsWhatIsLeft() [OK]
+| | +-- budgetIsNeverOverdrawnUnderContention() [OK]
+| | | +-- repetition 1 of 20 [OK]
+| | | +-- repetition 2 of 20 [OK]
+| | | +-- repetition 3 of 20 [OK]
+| | | +-- repetition 4 of 20 [OK]
+| | | +-- repetition 5 of 20 [OK]
+| | | +-- repetition 6 of 20 [OK]
+| | | +-- repetition 7 of 20 [OK]
+| | | +-- repetition 8 of 20 [OK]
+| | | +-- repetition 9 of 20 [OK]
+| | | +-- repetition 10 of 20 [OK]
+| | | +-- repetition 11 of 20 [OK]
+| | | +-- repetition 12 of 20 [OK]
+| | | +-- repetition 13 of 20 [OK]
+| | | +-- repetition 14 of 20 [OK]
+| | | +-- repetition 15 of 20 [OK]
+| | | +-- repetition 16 of 20 [OK]
+| | | +-- repetition 17 of 20 [OK]
+| | | +-- repetition 18 of 20 [OK]
+| | | +-- repetition 19 of 20 [OK]
+| | | '-- repetition 20 of 20 [OK]
+| | +-- simulationIsDeterministicForAGivenSeed() [OK]
+| | '-- sensorFaultsRaiseAlertsAndDoNotCrashWorkers() [X] java.lang.AssertionError
+| '-- ZoneStateTest [OK]
+|   +-- deadSensorStorageFollowsTheWaterBalance() [X] expected: <140.0> but was: <150.0>
+|   +-- historyReturnedToCallerCannotChangeTheZone() [OK]
+|   +-- etAndHoursAccumulateUntilIrrigation() [OK]
+|   +-- validReadingUpdatesStorage() [OK]
+|   +-- rejectsRecordsForAnotherZoneOrOutOfOrder() [OK]
+|   +-- validReadingReplacesTheWaterBalanceEstimate() [OK]
+|   +-- invalidReadingCountsFaultAndKeepsRawValue() [X] expected: <149.6> but was: <150.0>
+|   +-- historyKeepsOnlyTheLast168Hours() [OK]
+|   +-- zeroIrrigationDoesNotResetCounters() [OK]
+|   +-- rejectsInvalidConstruction() [OK]
+|   +-- readingAboveSaturationIsAFault() [X] java.lang.AssertionError
+|   '-- rejectsInvalidIrrigation() [OK]
++-- JUnit Vintage [OK]
+'-- JUnit Platform Suite [OK]
+
+Failures (6):
+  JUnit Jupiter:DecisionEngineTest:dslProposerFallbackWinsOverEverything()
+    MethodSource [className = 'mimir.control.DecisionEngineTest', methodName = 'dslProposerFallbackWinsOverEverything', methodParameterTypes = '']
+    => java.lang.AssertionError
+       mimir.model.ZoneState.observe(ZoneState.java:113)
+       mimir.control.DecisionEngineTest.zone(DecisionEngineTest.java:43)
+       mimir.control.DecisionEngineTest.dslProposerFallbackWinsOverEverything(DecisionEngineTest.java:99)
+       java.lang.reflect.Method.invoke(Method.java:498)
+       java.util.ArrayList.forEach(ArrayList.java:1259)
+       java.util.ArrayList.forEach(ArrayList.java:1259)
+  JUnit Jupiter:WebhookProposerTest:dslFallbackSkipsTheWebhook()
+    MethodSource [className = 'mimir.control.WebhookProposerTest', methodName = 'dslFallbackSkipsTheWebhook', methodParameterTypes = '']
+    => java.lang.AssertionError
+       mimir.model.ZoneState.observe(ZoneState.java:113)
+       mimir.control.WebhookProposerTest.input(WebhookProposerTest.java:34)
+       mimir.control.WebhookProposerTest.dslFallbackSkipsTheWebhook(WebhookProposerTest.java:121)
+       java.lang.reflect.Method.invoke(Method.java:498)
+       java.util.ArrayList.forEach(ArrayList.java:1259)
+       java.util.ArrayList.forEach(ArrayList.java:1259)
+  JUnit Jupiter:ConcurrencyTest:sensorFaultsRaiseAlertsAndDoNotCrashWorkers()
+    MethodSource [className = 'mimir.sim.ConcurrencyTest', methodName = 'sensorFaultsRaiseAlertsAndDoNotCrashWorkers', methodParameterTypes = '']
+    => java.util.concurrent.ExecutionException: java.lang.AssertionError
+       java.util.concurrent.FutureTask.report(FutureTask.java:122)
+       java.util.concurrent.FutureTask.get(FutureTask.java:192)
+       mimir.sim.FarmSimulation.run(FarmSimulation.java:93)
+       mimir.sim.FarmSimulation.run(FarmSimulation.java:65)
+       mimir.sim.ConcurrencyTest.sensorFaultsRaiseAlertsAndDoNotCrashWorkers(ConcurrencyTest.java:104)
+       [...]
+     Caused by: java.lang.AssertionError
+       mimir.model.ZoneState.observe(ZoneState.java:113)
+       mimir.sim.ZoneAgentWorker.call(ZoneAgentWorker.java:58)
+       mimir.sim.ZoneAgentWorker.call(ZoneAgentWorker.java:26)
+       java.util.concurrent.FutureTask.run(FutureTask.java:266)
+       java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149)
+       [...]
+  JUnit Jupiter:ZoneStateTest:deadSensorStorageFollowsTheWaterBalance()
+    MethodSource [className = 'mimir.model.ZoneStateTest', methodName = 'deadSensorStorageFollowsTheWaterBalance', methodParameterTypes = '']
+    => org.opentest4j.AssertionFailedError: expected: <140.0> but was: <150.0>
+       org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+       org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+       org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+       org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:86)
+       org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:81)
+       org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1014)
+       mimir.model.ZoneStateTest.deadSensorStorageFollowsTheWaterBalance(ZoneStateTest.java:61)
+       java.lang.reflect.Method.invoke(Method.java:498)
+       java.util.ArrayList.forEach(ArrayList.java:1259)
+       java.util.ArrayList.forEach(ArrayList.java:1259)
+  JUnit Jupiter:ZoneStateTest:invalidReadingCountsFaultAndKeepsRawValue()
+    MethodSource [className = 'mimir.model.ZoneStateTest', methodName = 'invalidReadingCountsFaultAndKeepsRawValue', methodParameterTypes = '']
+    => org.opentest4j.AssertionFailedError: expected: <149.6> but was: <150.0>
+       org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+       org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+       org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+       org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:86)
+       org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:81)
+       org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1014)
+       mimir.model.ZoneStateTest.invalidReadingCountsFaultAndKeepsRawValue(ZoneStateTest.java:40)
+       java.lang.reflect.Method.invoke(Method.java:498)
+       java.util.ArrayList.forEach(ArrayList.java:1259)
+       java.util.ArrayList.forEach(ArrayList.java:1259)
+  JUnit Jupiter:ZoneStateTest:readingAboveSaturationIsAFault()
+    MethodSource [className = 'mimir.model.ZoneStateTest', methodName = 'readingAboveSaturationIsAFault', methodParameterTypes = '']
+    => java.lang.AssertionError
+       mimir.model.ZoneState.observe(ZoneState.java:113)
+       mimir.model.ZoneStateTest.readingAboveSaturationIsAFault(ZoneStateTest.java:49)
+       java.lang.reflect.Method.invoke(Method.java:498)
+       java.util.ArrayList.forEach(ArrayList.java:1259)
+       java.util.ArrayList.forEach(ArrayList.java:1259)
+
+Test run finished after 5086 ms
+[        12 containers found      ]
+[         0 containers skipped    ]
+[        12 containers started    ]
+[         0 containers aborted    ]
+[        12 containers successful ]
+[         0 containers failed     ]
+[       128 tests found           ]
+[         0 tests skipped         ]
+[       128 tests started         ]
+[         0 tests aborted         ]
+[       122 tests successful      ]
+[         6 tests failed          ]
+

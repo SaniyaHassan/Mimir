@@ -1,0 +1,24 @@
+=== 3. Evaluate the 10 rules against sample zone-days ===
+
+-- calm mid-season day (soil 150 mm, dryness 33%, stage growing)
+   no rule fires
+
+-- dry, half the water used (soil 135 mm, dryness 50%, stage growing)
+   Half dry, fill it up       (priority 10) -> [water 45 mm]
+   Daily top-up               (priority 10) -> [water 9 mm]
+
+-- near wilting, ripening (soil 93 mm, dryness 97%, stage ripening)
+   Half dry, fill it up       (priority 10) -> [water 87 mm]
+   Daily top-up               (priority 10) -> [water 10 mm]
+   Wilting guard              (priority  1) -> [water 87 mm]
+   End of season              (priority 10) -> [water 2.25 mm]
+
+-- hot flowering day, storm on the way (soil 120 mm, dryness 67%, stage flowering)
+   Half dry, fill it up       (priority 10) -> [water 60 mm]
+   Rain on the way            (priority 10) -> [hold]
+   Flood warning              (priority 10) -> [hold, warn "runoff risk"]
+   Hot day in bloom           (priority 10) -> [water 9 mm]
+
+-- soil sensor reads 0.95 (soil 140 mm, dryness 44%, stage seedling)
+   Young plants               (priority 10) -> [water 5 mm]
+   Sensor check               (priority  1) -> [failsafe, warn "soil sensor out of range"]

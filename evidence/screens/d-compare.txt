@@ -1,0 +1,6 @@
+> .\run.ps1 app compare 90 4
+policy            water mm     drain mm  stress mm-d     wilt h         cost
+default             1314.0         24.0        361.4          0       2060.8
+half-dry            1325.4         39.7       2871.6          0       7108.3
+daily-top-up        1350.3         48.7       1726.8          0       4852.5
+Same weather, soil and engine for every policy; only the proposer's rules differ.
