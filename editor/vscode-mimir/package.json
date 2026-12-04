@@ -1,0 +1,44 @@
+{
+  "name": "mimir-policy-language",
+  "displayName": "Mimir Policy Language",
+  "description": "Syntax colouring for the Mimir irrigation policy language (.mimir files).",
+  "version": "1.0.2",
+  "publisher": "mimir-abdullah",
+  "icon": "icon.png",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.60.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "mimir",
+        "aliases": [
+          "Mimir",
+          "mimir"
+        ],
+        "extensions": [
+          ".mimir"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "mimir",
+        "scopeName": "source.mimir",
+        "path": "./syntaxes/mimir.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "mimir",
+        "path": "./snippets/mimir.code-snippets"
+      }
+    ]
+  }
+}
