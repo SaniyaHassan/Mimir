@@ -1,0 +1,7 @@
+build/
+bin/
+*.class
+.env
+*.vsix
+__pycache__/
+tools/team.json
