@@ -10,6 +10,16 @@ Everyone gets the whole project (the zip) and one of the three parts below. Each
 | **2** | Engine, physics, concurrent simulation | `src/mimir/model`, `physics`, `config`, `sim`, and the decision engine in `control` (about 1,950 lines) | `ModelTest`, `ZoneStateTest`, `WaterBalanceTest`, `DecisionEngineTest`, `ConcurrencyTest` |
 | **3** | Webhook, web app, deployment | `src/mimir/app`, `WebhookProposer`, `showcase/`, `worker/`, `n8n/`, `Dockerfile` (about 1,600 lines plus deployment) | `ShowcaseApiTest`, `ShowcaseKeyTest`, `ShowcaseServerTest`, `WebhookProposerTest`, `worker/test` |
 
+## Who has which part
+
+| Person | Part |
+| --- | --- |
+| Abdullah | Part 1: the policy language |
+| Saniya | Part 2: engine, physics and the concurrent simulation |
+| Anosh | Part 3: webhook, web app and deployment |
+
+To swap two people, change this table and nothing else. The parts do not depend on who owns them.
+
 ## How the parts connect
 
 ```
@@ -183,9 +193,38 @@ For example: add a test for one more bad request to the Worker, add a field to t
 
 ---
 
+---
+
+# Commit map
+
+The history so far, and which part each commit belongs to. The part's owner should be able to explain every commit in their part.
+
+| Commit | What it did | Part |
+| --- | --- | --- |
+| `53c04fc` | Set up the Java 8 build with ANTLR and JUnit | shared |
+| `c88b804` | Add the policy language | 1 |
+| `4e89495` | Add zone state, soil profiles and the water balance | 2 |
+| `b3a4d52` | Add the decision engine and proposers | 2 (`WebhookProposer` in it is part 3) |
+| `b6f90e1` | Run zones on threads with a shared water budget | 2 |
+| `7ad64c9` | Add the command-line entry point | 3 |
+| `1084527` | Add assumptions, webhook contract, bug log, UML and evidence | 2 (UML 1 and 2 are part 1, `WEBHOOK.md` is part 3) |
+| `f75c7d6` | Add the VS Code extension for `.mimir` files | 1 |
+| `85e81bb` | Add the Gemini farmer workflow for n8n | 3 |
+| `b380632` | Add the local JSON server behind the page | 3 |
+| `60cad3c` | Add the policy workbench page | 3 |
+| `805207d` | Document the page; let `run.ps1` find a JDK | 3 |
+| `8e07e63` | Restyle the page as clear and tinted glass | 3 |
+| `48d0c08` | Calm the glass and fix rule text readability | 3 |
+| `80cf453` | Protect the API with a shared key | 3 |
+| `e7d1102` | Run the page on a Cloudflare Worker in front of the backend | 3 |
+| `aede22e` | Split the project into three parts | shared |
+| `dc8e1a7` | Add the Oracle Cloud VM setup script | 3 |
+
+All of these were made by Abdullah while the base was built, and this table does not change who made them. It only says whose part each one belongs to, so each owner knows what to study. From here on, **each person makes their own commits for their own part** on their own branch, and a teammate reviews the pull request. Git records who made each commit, and a person who only reads a part should not claim they wrote it.
+
 # Git and the viva
 
-- Each person works on their own branch: `feature/dsl`, `feature/engine`, `feature/integration`.
+- Each person works on their own branch: Abdullah `feature/dsl`, Saniya `feature/engine`, Anosh `feature/integration`.
 - Commit **your own** changes in small steps with conventional commit messages, for example `feat(dsl): reject a negative priority`. Do not commit work under another person's name.
 - Open a pull request for each branch and have **another teammate review it** before it is merged. Changes that touch a contract in the table above need both neighbours to agree.
 - Shared files (`README.md`, `docs/ASSUMPTIONS.md`) change only through a reviewed pull request.
