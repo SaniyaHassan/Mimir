@@ -1,6 +1,6 @@
 #!/bin/bash
 # First-boot setup for the Mimir backend on a fresh Ubuntu 22.04 VM (made for Oracle Cloud's free tier).
-# Paste it into the "cloud-init script" box when creating the VM, after filling in the four values below.
+# Paste it into the "cloud-init script" box when creating the VM, after filling in the values below.
 # It installs Docker, builds the backend from the repo (public, or private with a read-only token), starts it, and puts Caddy in front for free HTTPS.
 # When it finishes, the last line of /var/log/mimir-setup.log is: MIMIR READY: https://<address>
 #
