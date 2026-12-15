@@ -14,6 +14,13 @@ WEBHOOK_TOKEN="__WEBHOOK_TOKEN__"  # token the n8n webhook expects, or leave emp
 
 set -eu
 exec > >(tee -a /var/log/mimir-setup.log) 2>&1
+
+# Stop early, with a clear message, if a value above was never filled in.
+for v in "$REPO_URL" "$GITHUB_TOKEN" "$API_KEY" "$WEBHOOK_URL" "$WEBHOOK_TOKEN"; do
+  case "$v" in
+    __*__) echo "SETUP STOPPED: a placeholder such as $v was not replaced at the top of the script"; exit 1;;
+  esac
+done
 export DEBIAN_FRONTEND=noninteractive
 
 # 1 GB of memory is tight for compiling Java, so add swap first.
