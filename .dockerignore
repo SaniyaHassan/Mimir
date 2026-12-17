@@ -1,0 +1,12 @@
+.git
+build
+bin
+docs
+editor
+evidence
+test
+tools
+worker
+n8n
+*.md
+CLAUDE-changelog.md

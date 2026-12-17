@@ -4,10 +4,9 @@ This is a Java 8 implementation of the deterministic core of *Mímir: Physics-Gr
 
 ## Build and run
 
-You need Windows PowerShell. The script uses the JDK 8 in `Labs/Lab4/jdk8`, or `java` and `javac` from PATH. ANTLR 4.9.3 and JUnit 5 are in `lib/`.
+You need Windows PowerShell and a JDK 8 or newer. The script uses the JDK 8 in `Labs/Lab4/jdk8` if it is there, otherwise `JAVA_HOME`, otherwise `java` and `javac` from PATH. ANTLR 4.9.3 and JUnit 5 are in `lib/`.
 
-**Eclipse:** File > Import > Existing Projects into Workspace, then choose this folder. Run `.
-un.ps1 build` once first. It generates the ANTLR parser into `build/gen`, which the project uses as a source folder. Run tests and the app with `-ea` in the VM arguments.
+**Eclipse:** File > Import > Existing Projects into Workspace, then choose this folder. Run `.\run.ps1 build` once first. It generates the ANTLR parser into `build/gen`, which the project uses as a source folder. Run tests and the app with `-ea` in the VM arguments.
 
 ```powershell
 .\run.ps1                                   # generate the parser, compile, run all tests with -ea
@@ -17,7 +16,23 @@ un.ps1 build` once first. It generates the ANTLR parser into `build/gen`, which 
 .\run.ps1 app simulate policies\default.mimir 90 4      # 90-day season, 4 zones on 4 threads
 .\run.ps1 app compare 90 4                  # default vs MAD-50 vs ET-Replace on the same weather
 .\run.ps1 app sample-request                # one webhook request body (for n8n)
+.\run.ps1 app serve 8080                    # the showcase page at http://127.0.0.1:8080/
 ```
+
+## Showcase page
+
+```powershell
+.\run.ps1 app serve 8080
+```
+
+Open http://127.0.0.1:8080/. The page has four parts:
+
+- **Policy editor.** Type or load a policy. It is checked as you type: the rule count, and each problem with its line and column. A broken rule never stops the others from loading.
+- **Season.** Runs a concurrent season (zones on separate threads, one shared water budget) with your rules. It shows water, drainage, stress, wilting hours and cost, a soil-water chart per zone between the wilting point and field capacity, and the water granted each day.
+- **Comparison.** Runs your policy next to the paper's two baselines on identical weather.
+- **Daily decisions.** Every decision for one zone: the soil level, what was asked for, what was granted, and which rules fired.
+
+The server listens on 127.0.0.1 only, refuses requests from other sites, and caps a policy at 64 KB. To let n8n decide instead of the rules, set `MIMIR_WEBHOOK_URL` and tick the webhook box on the page (at most 120 zone-days per run). It has a light and a dark theme.
 
 ## Layout
 
@@ -30,7 +45,9 @@ un.ps1 build` once first. It generates the ANTLR parser into `build/gen`, which 
 | `src/mimir/physics` | `WaterBalance` (paper Eqs. 19–24), `Rollout` (24 h forward simulation, cost and violations) |
 | `src/mimir/control` | `DecisionInput`, `Proposer`, `DslProposer`, `WebhookProposer` (n8n), `DecisionEngine` (revise → candidates → select → gate) |
 | `src/mimir/sim` | `WaterBudget` (lock-protected shared ADT), `ZoneAgentWorker` (one thread per zone), `EventJournal` (BlockingQueue message passing), `FarmSimulation` |
-| `src/mimir/app` | `MimirApp`, the command-line entry point |
+| `src/mimir/app` | `MimirApp` (command line), `ShowcaseServer` and `ShowcaseApi` (local web server and its JSON) |
+| `showcase/` | `index.html`, the showcase page. One file, no internet needed |
+| `n8n/` | `mimir-farmer.workflow.json`, the Gemini workflow for the webhook proposer |
 | `test/` | JUnit 5 tests, organized by partition |
 | `evidence/` | Saved test runs, the Assignment 2 demo output and the policy comparison |
 | `docs/` | `ASSUMPTIONS.md`, `WEBHOOK.md` (n8n contract), `BUGLOG.md`, `uml/` (5 diagrams, drawn by `tools/uml.py`) |

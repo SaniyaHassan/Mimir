@@ -14,11 +14,16 @@ param(
 #   .\run.ps1 app demo               Assignment 2 demo
 #   .\run.ps1 app check policies\default.mimir
 #   .\run.ps1 app simulate policies\default.mimir 60 4
+#   .\run.ps1 app serve 8080        showcase page at http://127.0.0.1:8080/
 $ErrorActionPreference = 'Stop'
 $project = Split-Path -Parent $MyInvocation.MyCommand.Path
 $localJdk = Join-Path $project '..\..\Labs\Lab4\jdk8\jdk8u504-b01\bin'
-$javac = if (Test-Path (Join-Path $localJdk 'javac.exe')) { Join-Path $localJdk 'javac.exe' } else { 'javac' }
-$java = if (Test-Path (Join-Path $localJdk 'java.exe')) { Join-Path $localJdk 'java.exe' } else { 'java' }
+# JDK 8 or newer: Labs/Lab4/jdk8 if present, else JAVA_HOME, else java and javac on PATH
+$jdkBin = if (Test-Path (Join-Path $localJdk 'javac.exe')) { $localJdk }
+    elseif ($env:JAVA_HOME -and (Test-Path (Join-Path $env:JAVA_HOME 'bin\javac.exe'))) { Join-Path $env:JAVA_HOME 'bin' }
+    else { $null }
+$javac = if ($jdkBin) { Join-Path $jdkBin 'javac.exe' } else { 'javac' }
+$java = if ($jdkBin) { Join-Path $jdkBin 'java.exe' } else { 'java' }
 $antlr = Join-Path $project 'lib\antlr4-4.9.3-complete.jar'
 $junit = Join-Path $project 'lib\junit-platform-console-standalone-1.10.5.jar'
 $gen = Join-Path $project 'build\gen\mimir\dsl\parser'
