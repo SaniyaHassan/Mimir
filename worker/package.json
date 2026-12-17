@@ -1,0 +1,15 @@
+{
+  "name": "mimir-showcase-worker",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Cloudflare Worker that serves the Mimir showcase page and forwards /api to the Java backend",
+  "scripts": {
+    "dev": "wrangler dev",
+    "test": "node --test test/index.test.js",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}

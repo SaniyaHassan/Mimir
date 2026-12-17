@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mimir-showcase",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-13",
+  // The page itself. Only /api/* runs the Worker; everything else is served straight from this folder.
+  "assets": {
+    "directory": "../showcase",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  // Plain settings. ALLOW_WEBHOOK stays "0" until the n8n workflow is live and protected.
+  "vars": {
+    "ALLOW_WEBHOOK": "0"
+  },
+  // 30 API calls per minute per visitor address.
+  "ratelimits": [
+    {
+      "name": "LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 30, "period": 60 }
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "traces": { "enabled": true }
+  }
+  // Secrets, set with `npx wrangler secret put NAME` (never written here):
+  //   BACKEND_URL  where the Java backend can be reached, e.g. https://mimir-api.example.com
+  //   BACKEND_KEY  the same value as MIMIR_API_KEY on the backend
+}
