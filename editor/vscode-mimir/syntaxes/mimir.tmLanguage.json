@@ -1,0 +1,71 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Mimir",
+  "scopeName": "source.mimir",
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#rule-header" },
+    { "include": "#string" },
+    { "include": "#keyword" },
+    { "include": "#logic" },
+    { "include": "#action" },
+    { "include": "#variable" },
+    { "include": "#stage" },
+    { "include": "#quantity" },
+    { "include": "#operator" },
+    { "include": "#illegal" }
+  ],
+  "repository": {
+    "comment": {
+      "match": "#.*$",
+      "name": "comment.line.number-sign.mimir"
+    },
+    "rule-header": {
+      "match": "\\b(RULE)\\s+(\"[^\"\\n]*\"|[a-z_][a-z_0-9]*)",
+      "captures": {
+        "1": { "name": "keyword.control.rule.mimir" },
+        "2": { "name": "entity.name.type.rule.mimir" }
+      }
+    },
+    "string": {
+      "match": "\"[^\"\\n]*\"",
+      "name": "string.quoted.double.mimir"
+    },
+    "keyword": {
+      "match": "\\b(RULE|WHEN|THEN|TO|PRIORITY)\\b",
+      "name": "keyword.control.mimir"
+    },
+    "logic": {
+      "match": "\\b(AND|OR|NOT|BETWEEN)\\b",
+      "name": "keyword.operator.expression.mimir"
+    },
+    "action": {
+      "match": "\\b(water|hold|failsafe|warn)\\b",
+      "name": "support.function.action.mimir"
+    },
+    "variable": {
+      "match": "\\b(soil|moisture|full|wilting|demand|forecast|dryness|room|used|elapsed|stage)\\b",
+      "name": "variable.other.field.mimir"
+    },
+    "stage": {
+      "match": "\\b(seedling|growing|flowering|ripening)\\b",
+      "name": "variable.other.enummember.stage.mimir"
+    },
+    "quantity": {
+      "match": "\\b([0-9]+(?:\\.[0-9]+)?)(?:\\s*(mm|h)\\b|\\s*(%))?",
+      "captures": {
+        "1": { "name": "constant.numeric.mimir" },
+        "2": { "name": "keyword.other.unit.mimir" },
+        "3": { "name": "keyword.other.unit.mimir" }
+      }
+    },
+    "operator": {
+      "match": "<=|>=|==|!=|<|>|=|\\+|-|\\*|/|,",
+      "name": "keyword.operator.mimir"
+    },
+    "illegal": {
+      "match": "[^\\sa-z_0-9()\"#.<>=!+\\-*/,%]",
+      "name": "invalid.illegal.mimir"
+    }
+  }
+}

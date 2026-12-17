@@ -1,0 +1,44 @@
+{
+  "Rule": {
+    "prefix": "rule",
+    "description": "A rule: RULE \"title\" WHEN condition THEN action",
+    "body": "RULE \"${1:Title}\" WHEN ${2|dryness,soil,moisture,demand,forecast,used,elapsed,room|} ${3|>=,<=,>,<,==,!=|} ${4:50} ${5|%,mm,h|} THEN ${6|water TO full,water 5 mm,hold,failsafe|}$0"
+  },
+  "Rule with priority": {
+    "prefix": "rulep",
+    "description": "A rule that outranks others: PRIORITY 1 is the most important",
+    "body": "RULE \"${1:Title}\" WHEN ${2:soil <= wilting + 5 mm} THEN ${3:water TO full} PRIORITY ${4|1,2,3,4,5,6,7,8,9,10|}$0"
+  },
+  "Rule for a crop stage": {
+    "prefix": "rulestage",
+    "description": "A rule that only applies in one crop stage",
+    "body": "RULE \"${1:Title}\" WHEN stage = ${2|seedling,growing,flowering,ripening|} AND ${3:dryness >= 30 %} THEN ${4:water 5 mm}$0"
+  },
+  "Hold and warn": {
+    "prefix": "rulewarn",
+    "description": "Hold the water and tell the operator why",
+    "body": "RULE \"${1:Title}\" WHEN ${2:forecast > 25 mm} THEN hold, warn \"${3:runoff risk}\"$0"
+  },
+  "Sensor check": {
+    "prefix": "rulesensor",
+    "description": "Hand over to the failsafe when the soil sensor reads out of range",
+    "body": "RULE \"${1:Sensor check}\" WHEN NOT moisture BETWEEN ${2:0} AND ${3:0.6} THEN failsafe, warn \"${4:soil sensor out of range}\" PRIORITY 1$0"
+  },
+  "Range test": {
+    "prefix": "between",
+    "description": "Value inside a range, both ends included",
+    "body": "${1|soil,moisture,dryness,demand,forecast|} BETWEEN ${2:0} AND ${3:0.6}"
+  },
+  "Policy file header": {
+    "prefix": "policy",
+    "description": "Start a new policy file",
+    "body": [
+      "# ${1:Watering plan for one field}",
+      "# Rules only suggest. The engine checks each suggestion against the water balance",
+      "# and caps it at \"room\" before the valves open.",
+      "",
+      "RULE \"${2:Half dry, fill it up}\" WHEN dryness >= 50 % THEN water TO full",
+      "$0"
+    ]
+  }
+}

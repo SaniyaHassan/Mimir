@@ -1,0 +1,46 @@
+=== 1. Parse the default policy into an AST ===
+Policy policies\default.mimir: 10 rule(s) loaded, 0 problem(s)
+  line 7   Half dry, fill it up     priority 10 WHEN (>= dryness 50%) THEN [water TO full]
+  line 8   Daily top-up             priority 10 WHEN (>= elapsed 24h) THEN [water used]
+  line 11  Wilting guard            priority 1  WHEN (<= soil (+ wilting 5mm)) THEN [water TO full]
+  line 12  Rain on the way          priority 10 WHEN (>= forecast 10mm) THEN [hold]
+  line 13  Already full             priority 10 WHEN (>= soil (* 0.9 full)) THEN [hold]
+  line 14  Flood warning            priority 10 WHEN (> forecast 25mm) THEN [hold, warn "runoff risk"]
+  line 17  Hot day in bloom         priority 10 WHEN (and (> demand 6mm) (= stage flowering)) THEN [water (+ demand 2mm)]
+  line 19  Young plants             priority 10 WHEN (and (= stage seedling) (>= dryness 30%)) THEN [water 5mm]
+  line 20  End of season            priority 10 WHEN (and (= stage ripening) (>= dryness 40%)) THEN [water (* 0.5 demand)]
+  line 24  Sensor check             priority 1  WHEN (not (between moisture 0 0.6)) THEN [failsafe, warn "soil sensor out of range"]
+
+=== 2. Error recovery: a policy with four broken rules ===
+Policy policies\broken.mimir: 2 rule(s) loaded, 4 problem(s)
+  line 2   Half dry                 priority 10 WHEN (>= dryness 50%) THEN [water TO full]
+  line 7   Rain on the way          priority 10 WHEN (>= forecast 10mm) THEN [hold]
+  line 3:34 syntax error: extraneous input '>' expecting {'-', '(', NUMBER, ID}
+  line 4:42 syntax error: token recognition error at: '@'
+  line 5:28 semantic error: unknown variable 'humidity'; known variables are [soil, moisture, full, wilting, demand, forecast, dryness, room, used, elapsed, stage]
+  line 6:28 semantic error: unit mismatch: dryness is in '%' but 50mm is in 'mm'
+
+=== 3. Evaluate the 10 rules against sample zone-days ===
+
+-- calm mid-season day (soil 150 mm, dryness 33%, stage growing)
+   no rule fires
+
+-- dry, half the water used (soil 135 mm, dryness 50%, stage growing)
+   Half dry, fill it up       (priority 10) -> [water 45 mm]
+   Daily top-up               (priority 10) -> [water 9 mm]
+
+-- near wilting, ripening (soil 93 mm, dryness 97%, stage ripening)
+   Half dry, fill it up       (priority 10) -> [water 87 mm]
+   Daily top-up               (priority 10) -> [water 10 mm]
+   Wilting guard              (priority  1) -> [water 87 mm]
+   End of season              (priority 10) -> [water 2.25 mm]
+
+-- hot flowering day, storm on the way (soil 120 mm, dryness 67%, stage flowering)
+   Half dry, fill it up       (priority 10) -> [water 60 mm]
+   Rain on the way            (priority 10) -> [hold]
+   Flood warning              (priority 10) -> [hold, warn "runoff risk"]
+   Hot day in bloom           (priority 10) -> [water 9 mm]
+
+-- soil sensor reads 0.95 (soil 140 mm, dryness 44%, stage seedling)
+   Young plants               (priority 10) -> [water 5 mm]
+   Sensor check               (priority  1) -> [failsafe, warn "soil sensor out of range"]
