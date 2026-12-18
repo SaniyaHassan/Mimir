@@ -21,6 +21,8 @@ import org.junit.jupiter.api.Test;
  *   expression shape: quantity with and without unit / variable / arithmetic / negation
  *   rule name: plain word / quoted title / empty title
  *   priority: absent (default) / 1 / 10 / out of range / fractional
+ *   action checks: water amount in mm / in another unit; warn text present / empty
+ *   diagnostic position: points at the offending token, not the start of the line
  */
 class PolicyLoaderTest {
 
@@ -248,6 +250,34 @@ class PolicyLoaderTest {
     @Test
     void emptyWarnMessageIsRejected() {
         assertEquals(0, PolicyLoader.load("RULE a WHEN demand > 1 mm THEN warn \"\"").policy().size());
+    }
+
+    @Test
+    void waterAmountInTheWrongUnitIsSemanticError() {
+        LoadResult result = PolicyLoader.load("RULE a WHEN demand > 1 mm THEN water 5 %");
+        assertEquals(0, result.policy().size());
+        Diagnostic d = result.diagnostics().get(0);
+        assertEquals(Diagnostic.Kind.SEMANTIC, d.kind());
+        assertTrue(d.message().contains("water needs a depth in mm"));
+        assertEquals(1, PolicyLoader.load("RULE a WHEN demand > 1 mm THEN water 5 mm").policy().size());
+    }
+
+    @Test
+    void waterAmountErrorPointsAtTheAmount() {
+        Diagnostic d = PolicyLoader.load("RULE a WHEN demand > 1 mm THEN water 5 %").diagnostics().get(0);
+        assertEquals(1, d.line());
+        assertEquals(37, d.column());
+    }
+
+    @Test
+    void emptyWarnMessageErrorPointsAtTheMessage() {
+        LoadResult result = PolicyLoader.load(
+                "RULE ok WHEN demand > 1 mm THEN hold\nRULE b WHEN demand > 1 mm THEN hold, warn \"\"");
+        assertEquals(1, result.policy().size());
+        Diagnostic d = result.diagnostics().get(0);
+        assertEquals(Diagnostic.Kind.SEMANTIC, d.kind());
+        assertEquals(2, d.line());
+        assertEquals(42, d.column());
     }
 
     @Test
