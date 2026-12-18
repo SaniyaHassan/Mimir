@@ -161,7 +161,9 @@ final class AstBuilder extends MimirBaseVisitor<Object> {
 
     @Override
     public Object visitIrrigateAmount(MimirParser.IrrigateAmountContext ctx) {
-        return new Action.IrrigateAmount((Expr) visit(ctx.expr()));
+        // remember where the amount starts, so a unit error can point at it
+        Token start = ctx.expr().getStart();
+        return new Action.IrrigateAmount((Expr) visit(ctx.expr()), start.getLine(), start.getCharPositionInLine());
     }
 
     @Override
@@ -176,7 +178,8 @@ final class AstBuilder extends MimirBaseVisitor<Object> {
 
     @Override
     public Object visitAlertAction(MimirParser.AlertActionContext ctx) {
-        String quoted = ctx.STRING().getText();
-        return new Action.Alert(quoted.substring(1, quoted.length() - 1));
+        Token quoted = ctx.STRING().getSymbol();
+        String text = quoted.getText();
+        return new Action.Alert(text.substring(1, text.length() - 1), quoted.getLine(), quoted.getCharPositionInLine());
     }
 }

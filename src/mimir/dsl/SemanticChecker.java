@@ -171,7 +171,7 @@ final class SemanticChecker {
         public Void visitIrrigateAmount(Action.IrrigateAmount a) {
             Unit u = a.amount().accept(this);
             if (u != null && u != Unit.MM) {
-                report(ruleLine, 0, "water needs a depth in mm, got " + a.amount());
+                report(a.line(), a.column(), "water needs a depth in mm, got " + a.amount());
             }
             return null;
         }
@@ -189,7 +189,7 @@ final class SemanticChecker {
         @Override
         public Void visitAlert(Action.Alert a) {
             if (a.message().trim().isEmpty()) {
-                report(ruleLine, 0, "warn message must not be empty");
+                report(a.line(), a.column(), "warn message must not be empty");
             }
             return null;
         }

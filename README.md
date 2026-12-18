@@ -27,7 +27,7 @@ You need a JDK 8 or newer, and Windows PowerShell for `run.ps1` (on macOS or Lin
 ./run.sh app serve 8080
 ```
 
-The suite has 141 test methods in 11 classes. `ConcurrencyTest.budgetIsNeverOverdrawnUnderContention` repeats 20 times, so a full run executes 160 tests (`evidence/11-green-semester-mac.txt`).
+The suite has 144 test methods in 11 classes. `ConcurrencyTest.budgetIsNeverOverdrawnUnderContention` repeats 20 times, so a full run executes 163 tests (`evidence/14-green-action-positions.txt`).
 
 ## Showcase page
 
