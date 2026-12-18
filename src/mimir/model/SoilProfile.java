@@ -10,6 +10,20 @@ public final class SoilProfile {
     /** A loam: field capacity 0.30, wilting point 0.15, saturation 0.45, the paper's 600 mm root zone. */
     public static final SoilProfile LOAM = new SoilProfile(0.30, 0.15, 0.45, 600);
 
+    /**
+     * A sand: field capacity 0.12, wilting point 0.05, saturation 0.40, same root zone.
+     * Little room above field capacity, so it drains the soonest of the three.
+     */
+    public static final SoilProfile SAND = new SoilProfile(0.12, 0.05, 0.40, 600);
+
+    /**
+     * A clay: field capacity 0.40, wilting point 0.27, saturation 0.50, same root zone.
+     * Holds the most water of the three, but much of it is bound too tightly for the
+     * crop, so the available water between wilting point and field capacity is still
+     * less than a loam's.
+     */
+    public static final SoilProfile CLAY = new SoilProfile(0.40, 0.27, 0.50, 600);
+
     private final double fcTheta;
     private final double wpTheta;
     private final double satTheta;
