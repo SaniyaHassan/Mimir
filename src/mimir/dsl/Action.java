@@ -56,17 +56,32 @@ public abstract class Action {
     /** Irrigate a computed depth in mm. */
     public static final class IrrigateAmount extends Action {
         private final Expr amount;
+        private final int line;
+        private final int column;
 
-        /** @param amount depth expression in mm, non-null */
-        public IrrigateAmount(Expr amount) {
-            if (amount == null) {
-                throw new IllegalArgumentException("null amount");
+        /**
+         * @param amount depth expression in mm, non-null
+         * @param line 1-based source line of the amount, requires line &gt;= 1
+         * @param column 0-based source column of the amount, requires column &gt;= 0
+         * @throws IllegalArgumentException if a precondition is violated
+         */
+        public IrrigateAmount(Expr amount, int line, int column) {
+            if (amount == null || line < 1 || column < 0) {
+                throw new IllegalArgumentException("invalid water amount at " + line + ":" + column);
             }
             this.amount = amount;
+            this.line = line;
+            this.column = column;
         }
 
         /** @return the depth expression */
         public Expr amount() { return amount; }
+
+        /** @return 1-based source line of the amount */
+        public int line() { return line; }
+
+        /** @return 0-based source column of the amount */
+        public int column() { return column; }
 
         @Override
         public <R> R accept(Visitor<R> visitor) { return visitor.visitIrrigateAmount(this); }
@@ -108,17 +123,32 @@ public abstract class Action {
     /** Raise an operator alert. */
     public static final class Alert extends Action {
         private final String message;
+        private final int line;
+        private final int column;
 
-        /** @param message alert text without quotes, non-null */
-        public Alert(String message) {
-            if (message == null) {
-                throw new IllegalArgumentException("null message");
+        /**
+         * @param message alert text without quotes, non-null
+         * @param line 1-based source line of the quoted text, requires line &gt;= 1
+         * @param column 0-based source column of the quoted text, requires column &gt;= 0
+         * @throws IllegalArgumentException if a precondition is violated
+         */
+        public Alert(String message, int line, int column) {
+            if (message == null || line < 1 || column < 0) {
+                throw new IllegalArgumentException("invalid warn message at " + line + ":" + column);
             }
             this.message = message;
+            this.line = line;
+            this.column = column;
         }
 
         /** @return the alert text */
         public String message() { return message; }
+
+        /** @return 1-based source line of the quoted text */
+        public int line() { return line; }
+
+        /** @return 0-based source column of the quoted text */
+        public int column() { return column; }
 
         @Override
         public <R> R accept(Visitor<R> visitor) { return visitor.visitAlert(this); }
