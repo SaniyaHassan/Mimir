@@ -4,7 +4,7 @@ This is a Java 8 implementation of the deterministic core of *Mímir: Physics-Gr
 
 ## Build and run
 
-You need Windows PowerShell and a JDK 8 or newer. The script uses the JDK 8 in `Labs/Lab4/jdk8` if it is there, otherwise `JAVA_HOME`, otherwise `java` and `javac` from PATH. ANTLR 4.9.3 and JUnit 5 are in `lib/`.
+You need a JDK 8 or newer, and Windows PowerShell for `run.ps1` (on macOS or Linux, use `run.sh`, below). The script uses the JDK 8 in `Labs/Lab4/jdk8` if it is there, otherwise `JAVA_HOME`, otherwise `java` and `javac` from PATH. ANTLR 4.9.3 and JUnit 5 are in `lib/`.
 
 **Eclipse:** File > Import > Existing Projects into Workspace, then choose this folder. Run `.\run.ps1 build` once first. It generates the ANTLR parser into `build/gen`, which the project uses as a source folder. Run tests and the app with `-ea` in the VM arguments.
 
@@ -18,6 +18,16 @@ You need Windows PowerShell and a JDK 8 or newer. The script uses the JDK 8 in `
 .\run.ps1 app sample-request                # one webhook request body (for n8n)
 .\run.ps1 app serve 8080                    # the showcase page at http://127.0.0.1:8080/
 ```
+
+**macOS / Linux:** `run.sh` takes the same commands, with `/` in paths. It needs JDK 9 or newer (it compiles with `--release 8`) and uses `JAVA_HOME`, else Homebrew's `openjdk@17` (`brew install openjdk@17`), else `java` on PATH.
+
+```bash
+./run.sh                                    # all tests with -ea
+./run.sh app simulate policies/default.mimir 90 4
+./run.sh app serve 8080
+```
+
+The suite has 141 test methods in 11 classes. `ConcurrencyTest.budgetIsNeverOverdrawnUnderContention` repeats 20 times, so a full run executes 160 tests (`evidence/11-green-semester-mac.txt`).
 
 ## Showcase page
 
@@ -50,7 +60,8 @@ The server listens on 127.0.0.1 only, refuses requests from other sites, and cap
 | `n8n/` | `mimir-farmer.workflow.json`, the Gemini workflow for the webhook proposer |
 | `test/` | JUnit 5 tests, organized by partition |
 | `evidence/` | Saved test runs, the Assignment 2 demo output and the policy comparison |
-| `docs/` | `ASSUMPTIONS.md`, `WEBHOOK.md` (n8n contract), `BUGLOG.md`, `uml/` (5 diagrams, drawn by `tools/uml.py`) |
+| `docs/` | `ASSUMPTIONS.md`, `WEBHOOK.md` (n8n contract), `BUGLOG.md`, `DEPLOY.md`, `TEAM-SPLIT.md`, `uml/` (5 diagrams, drawn by `tools/uml.py`) |
+| `tools/` | `build_report.py` (Assignment 2 report), `uml.py` (the UML diagrams) |
 
 ## The policy language
 
@@ -107,4 +118,4 @@ As a result, no rule can overwater a zone.
 | DSL execution engine | `DslProposer` + `DecisionEngine` running inside each `ZoneAgentWorker` |
 | Bug-fix sprint | `docs/BUGLOG.md`: two real bugs (an impossible soil reading accepted as valid; storage frozen while the sensor was dead), both reproduced with `checkRep` assertions and failing tests, with evidence `07`–`10` |
 | UML | `docs/uml/`: AST, language pipeline, controller, concurrency, and a sequence diagram of one zone-day |
-| Git flow and PR reviews | still to do: the team repository |
+| Git flow and PR reviews | team repository https://github.com/SaniyaHassan/Mimir: one branch per part (`feature/engine`, `feature/engine-decisions`, `part3-integration`, `feature/dsl`), merged through pull requests #1–#4. Each part's owner wrote its commits. Peer reviews on the pull requests are still to be added. |
