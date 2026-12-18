@@ -5,3 +5,6 @@ bin/
 *.vsix
 __pycache__/
 tools/team.json
+
+# personal viva notes, kept out of git
+docs/VIVA-PREP.md
