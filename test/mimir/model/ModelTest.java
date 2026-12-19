@@ -16,6 +16,8 @@ import org.junit.jupiter.api.Test;
  *
  * Partitions:
  *   SoilProfile: valid / wp &gt;= fc / theta outside (0,1) / zRoot &lt;= 0
+ *   SoilProfile constants: sand (least available water) / loam / clay (highest
+ *       field capacity); plausible range differs per soil
  *   TelemetryRecord: valid / negative rain or ET / empty zone / theta in range, out of range, NaN
  *   CropStage.forDay: each stage's first and last day / outside season
  *   EventLog: caller's lists changed after construction / returned lists changed
@@ -27,6 +29,37 @@ class ModelTest {
         assertEquals(180.0, SoilProfile.LOAM.fcMm(), 1e-9);
         assertEquals(90.0, SoilProfile.LOAM.wpMm(), 1e-9);
         assertEquals(135.0, SoilProfile.LOAM.levelAtDepletion(0.5), 1e-9);
+    }
+
+    @Test
+    void sandAndClayConvertToMillimetres() {
+        assertEquals(72.0, SoilProfile.SAND.fcMm(), 1e-9);
+        assertEquals(30.0, SoilProfile.SAND.wpMm(), 1e-9);
+        assertEquals(51.0, SoilProfile.SAND.levelAtDepletion(0.5), 1e-9);
+
+        assertEquals(240.0, SoilProfile.CLAY.fcMm(), 1e-9);
+        assertEquals(162.0, SoilProfile.CLAY.wpMm(), 1e-9);
+        assertEquals(201.0, SoilProfile.CLAY.levelAtDepletion(0.5), 1e-9);
+    }
+
+    @Test
+    void clayHoldsTheMostWaterButALoamHasTheMostAvailable() {
+        assertTrue(SoilProfile.CLAY.fcMm() > SoilProfile.LOAM.fcMm());
+        assertTrue(SoilProfile.LOAM.fcMm() > SoilProfile.SAND.fcMm());
+
+        double sand = SoilProfile.SAND.fcMm() - SoilProfile.SAND.wpMm();
+        double loam = SoilProfile.LOAM.fcMm() - SoilProfile.LOAM.wpMm();
+        double clay = SoilProfile.CLAY.fcMm() - SoilProfile.CLAY.wpMm();
+        assertTrue(loam > clay);
+        assertTrue(clay > sand);
+    }
+
+    @Test
+    void whatCountsAsAPlausibleReadingDependsOnTheSoil() {
+        assertTrue(SoilProfile.LOAM.isPlausible(0.42));
+        assertFalse(SoilProfile.SAND.isPlausible(0.42));
+        assertTrue(SoilProfile.CLAY.isPlausible(0.42));
+        assertFalse(SoilProfile.CLAY.isPlausible(0.51));
     }
 
     @Test

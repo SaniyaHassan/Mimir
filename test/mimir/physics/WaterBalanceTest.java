@@ -122,6 +122,28 @@ class WaterBalanceTest {
     }
 
     @Test
+    void sandDrainsSoonerThanClayForTheSameIrrigation() {
+        // Both start half way through their own available water, so only the room
+        // left above field capacity differs: 21 mm for the sand, 39 mm for the clay.
+        double sandStart = SoilProfile.SAND.levelAtDepletion(0.5);
+        double clayStart = SoilProfile.CLAY.levelAtDepletion(0.5);
+        RolloutResult sand = Rollout.simulate(sandStart, 30, day(0, 0.1), SoilProfile.SAND, MimirConfig.defaults());
+        RolloutResult clay = Rollout.simulate(clayStart, 30, day(0, 0.1), SoilProfile.CLAY, MimirConfig.defaults());
+
+        assertTrue(sand.drainageMm() > 0);
+        assertEquals(0.0, clay.drainageMm(), EPS);
+        assertTrue(sand.cost() > clay.cost());
+    }
+
+    @Test
+    void imaxIsSmallerOnSandThanOnClayAtTheSameDepletion() {
+        double sand = WaterBalance.iMax(SoilProfile.SAND.levelAtDepletion(0.5), SoilProfile.SAND.fcMm(), 0);
+        double clay = WaterBalance.iMax(SoilProfile.CLAY.levelAtDepletion(0.5), SoilProfile.CLAY.fcMm(), 0);
+        assertEquals(21.0, sand, EPS);
+        assertEquals(39.0, clay, EPS);
+    }
+
+    @Test
     void costChargesWaterUse() {
         RolloutResult dry = Rollout.simulate(150, 0, day(0, 0.1), SoilProfile.LOAM, MimirConfig.defaults());
         RolloutResult wet = Rollout.simulate(150, 10, day(0, 0.1), SoilProfile.LOAM, MimirConfig.defaults());
