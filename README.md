@@ -42,7 +42,7 @@ Open http://127.0.0.1:8080/. The page has four parts:
 - **Comparison.** Runs your policy next to the paper's two baselines on identical weather.
 - **Daily decisions.** Every decision for one zone: the soil level, what was asked for, what was granted, and which rules fired.
 
-The server listens on 127.0.0.1 only, refuses requests from other sites, and caps a policy at 64 KB. To let n8n decide instead of the rules, set `MIMIR_WEBHOOK_URL` and tick the webhook box on the page (at most 120 zone-days per run). It has a light and a dark theme.
+The server listens on 127.0.0.1 only, refuses requests from other sites, and caps a policy at 64 KB. To let n8n decide instead of the rules, set `MIMIR_WEBHOOK_URL` and tick the webhook box on the page (at most 120 zone-days per run). The page uses the Archivo and IBM Plex fonts (SIL Open Font License), embedded in the file so it needs nothing from outside.
 
 ## Layout
 
