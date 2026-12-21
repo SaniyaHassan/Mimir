@@ -114,7 +114,7 @@ button.primary:disabled { opacity: .55; cursor: progress; }
 .rule .w em { color: var(--text); font-style: normal; font-weight: 700; }
 
 /* season: one settings bar pinned above the results */
-.setbar { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line-soft); padding: 4px 0 14px; margin: -12px 0 18px; }
+.setbar { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line-soft); padding: 10px 0 12px; margin: 0 0 18px; border-top: 1px solid var(--line-soft); }
 .setbar form { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) auto auto; gap: 14px; align-items: end; }
 .setbar label { display: grid; gap: 3px; font-size: 13px; color: var(--muted); min-width: 0; }
 .setbar input[type=number] { width: 100%; }
@@ -131,18 +131,37 @@ button.primary:disabled { opacity: .55; cursor: progress; }
   .setbar button.primary { grid-column: 1 / -1; }
 }
 .results { transition: opacity .15s; }
-.results.busy, .results.old { opacity: .45; }
+.results.old { opacity: .45; }
+.results.busy { opacity: .55; transition-delay: .25s; }
+.lede.slim { padding-bottom: 16px; margin-bottom: 22px; }
+.lede.slim h1 { font-size: 46px; }
+.lede.slim p { font-size: 15px; }
+.setbar .unit { display: flex; gap: 6px; }
+.setbar .unit input { flex: 1; }
+.setbar .dice { flex: none; width: 38px; height: 38px; border: 1px solid var(--text); background: var(--field); cursor: pointer; font-size: 22px; line-height: 1; padding: 0 0 3px; }
+.setbar .dice:hover { background: var(--text); color: #fff; }
+.presets { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: -8px 0 14px; font-size: 13.5px; color: var(--muted); }
+.presets button { border: 1px solid var(--line-soft); background: var(--field); padding: 4px 11px; cursor: pointer; font-size: 13.5px; color: var(--text); border-radius: 999px; }
+.presets button:hover { border-color: var(--text); }
+.presets button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: #fff; }
+#log tr { cursor: pointer; }
+#log tr.on td { background: var(--band); box-shadow: inset 0 -1px 0 var(--accent); }
+.tab small { color: var(--faint); font-size: 12.5px; }
 .err-banner { margin-top: 8px; padding: 8px 0 0; color: var(--danger); border-top: 2px solid var(--danger); display: none; }
 .err-banner.on { display: block; }
 #res-hint { font-size: 14px; color: var(--muted); margin-bottom: 6px; }
-.kpis { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--line); }
-@media (max-width: 700px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
-.kpi { padding: 12px 16px 14px 0; border-bottom: 1px solid var(--line-soft); }
-.kpi + .kpi { padding-left: 16px; border-left: 1px solid var(--line-soft); }
-.kpi:nth-child(3n+1) { padding-left: 0; border-left: 0; }
-.kpi .v { font: 800 40px/1 var(--head); font-stretch: 72%; font-variant-numeric: tabular-nums lining-nums; }
+.kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 2px solid var(--line); border-bottom: 1px solid var(--line-soft); }
+.kpi { padding: 12px 14px 12px 14px; border-left: 1px solid var(--line-soft); }
+.kpi:first-child { padding-left: 0; border-left: 0; }
+@media (max-width: 900px) {
+  .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kpi { border-bottom: 1px solid var(--line-soft); }
+  .kpi:nth-child(3n+1) { padding-left: 0; border-left: 0; }
+}
+@media (max-width: 560px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kpi:nth-child(3n+1) { padding-left: 14px; border-left: 1px solid var(--line-soft); } .kpi:nth-child(2n+1) { padding-left: 0; border-left: 0; } }
+.kpi .v { font: 800 32px/1 var(--head); font-stretch: 72%; font-variant-numeric: tabular-nums lining-nums; }
 .kpi .u { font-size: 13px; color: var(--muted); margin-left: 4px; }
-.kpi .l { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.kpi .l { color: var(--muted); font-size: 13px; margin-top: 4px; }
 .kpi.warn .v { color: var(--danger); }
 .tabs { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 10px; }
 .tab { border: 0; border-bottom: 2px solid transparent; background: none; padding: 2px 0; cursor: pointer; color: var(--muted); font-size: 14.5px; display: inline-flex; gap: 7px; align-items: center; }
@@ -254,13 +273,20 @@ footer.foot .sp { flex: 1; }
 </div></section>
 
 <section data-page="season" hidden><div class="in page">
-  <div class="lede"><h1>Run a season</h1><p>Every zone runs on its own thread and draws from one shared water budget. The same seed always gives the same weather.</p></div>
+  <div class="lede slim"><h1>Run a season</h1><p>Every zone runs on its own thread and draws from one shared water budget. Change a setting and the results update.</p></div>
+  <div class="presets" aria-label="Scenarios">Try:
+      <button type="button" data-preset='{"days":30,"zones":4,"budget":100000,"faultPct":1}'>Quick look</button>
+      <button type="button" data-preset='{"days":90,"zones":4,"budget":100000,"faultPct":1}'>Full season</button>
+      <button type="button" data-preset='{"days":60,"zones":4,"budget":500,"faultPct":1}'>Tight water</button>
+      <button type="button" data-preset='{"days":60,"zones":4,"budget":100000,"faultPct":25}'>Faulty sensors</button>
+      <button type="button" data-preset='{"days":60,"zones":8,"budget":100000,"faultPct":1}'>Eight zones</button>
+  </div>
   <div class="setbar">
     <form id="form" aria-label="Season settings">
       <label>Days<input type="number" name="days" value="60" min="1" max="400"></label>
       <label>Zones<input type="number" name="zones" value="4" min="1" max="8"></label>
-      <label>Seed<input type="number" name="seed" value="2026"></label>
-      <label>Sensor fault rate<input type="number" name="fault" value="0.01" min="0" max="1" step="0.01"></label>
+      <label>Weather<span class="unit"><input type="number" name="seed" value="2026" aria-label="Weather seed"><button type="button" class="dice" id="dice" title="New weather (a random seed)" aria-label="New weather">⟳</button></span></label>
+      <label>Sensor faults, %<input type="number" name="faultPct" value="1" min="0" max="100" step="1"></label>
       <label>Water budget, mm<input type="number" name="budget" value="100000" min="0"></label>
       <label class="toggle" title="Ask Gemini through the n8n webhook. Days × zones must be 120 or less."><input type="checkbox" name="webhook" value="1"> Ask Gemini</label>
       <button class="primary" id="run" type="submit">Run season</button>
@@ -386,29 +412,52 @@ function jumpTo(line) {
 }
 
 /* running a season */
-function params() { const q = {}; for (const [k, v] of new FormData($("form"))) q[k] = v; return q; }
+function params() {
+  const q = {}; for (const [k, v] of new FormData($("form"))) q[k] = v;
+  q.fault = String((+q.faultPct || 0) / 100); delete q.faultPct;
+  return q;
+}
 function showError(msg) { const b = $("err"); b.textContent = msg || ""; b.classList.toggle("on", !!msg); }
 /* what the results on screen were made from, so the page can say when the form no longer matches them */
 let shownKey = null, running = false, runBudget = 0;
 const GEMINI_MAX = 120;
 function runKey() { return JSON.stringify([params(), $("src").value]); }
 function describe(q, gemini) {
-  return q.days + " days · " + q.zones + (q.zones === "1" ? " zone" : " zones") + " · seed " + q.seed + " · " + (gemini ? "decided by Gemini" : "decided by your rules");
+  const cap = +q.budget, fault = Math.round(+q.fault * 100);
+  return q.days + " days · " + q.zones + (q.zones === "1" ? " zone" : " zones") + " · weather " + q.seed
+    + (cap < 100000 ? " · budget " + cap + " mm" : "") + (fault !== 1 ? " · " + fault + " % sensor faults" : "")
+    + " · " + (gemini ? "decided by Gemini" : "decided by your rules");
 }
+let autoTimer = null;
+function seasonVisible() { return !document.querySelector('[data-page="season"]').hidden; }
 function refreshBar() {
   const q = params(), gemini = q.webhook === "1", calls = (+q.days || 0) * (+q.zones || 0);
   const over = gemini && calls > GEMINI_MAX;
   $("limit").hidden = !over;
   $("limit").textContent = over ? "Gemini: days × zones is " + calls + ", at most " + GEMINI_MAX + " allowed." : "";
   const stale = !running && shownKey !== null && runKey() !== shownKey;
-  $("stale").hidden = !stale;
-  $("stale").textContent = stale ? "Settings or rules changed. Run to update." : "";
+  /* rules-only runs take about a second, so they rerun by themselves; Gemini costs calls and waits for a click */
+  clearTimeout(autoTimer);
+  if (stale && !gemini && !over && $("form").checkValidity() && seasonVisible()) autoTimer = setTimeout(() => $("form").requestSubmit(), 450);
+  $("stale").hidden = !stale || !gemini;
+  $("stale").textContent = stale && gemini ? "Settings changed. Press Ask Gemini to run." : "";
+  document.querySelectorAll("[data-preset]").forEach((b) => {
+    const want = JSON.parse(b.dataset.preset), f = $("form").elements;
+    b.setAttribute("aria-pressed", String(Object.keys(want).every((k) => String(want[k]) === f[k].value)));
+  });
   $("results").classList.toggle("old", stale);
   const btn = $("run");
   btn.disabled = running || over;
   btn.classList.toggle("attn", stale);
-  btn.textContent = running ? "Running…" : stale ? "Update results" : "Run season";
+  btn.textContent = running ? "Running…" : gemini ? "Ask Gemini" : stale ? "Update results" : "Run again";
 }
+$("dice").addEventListener("click", () => { $("form").elements.seed.value = 1 + Math.floor(Math.random() * 9999); refreshBar(); });
+document.querySelectorAll("[data-preset]").forEach((b) => b.addEventListener("click", () => {
+  const want = JSON.parse(b.dataset.preset), f = $("form").elements;
+  for (const k in want) f[k].value = want[k];
+  f.webhook.checked = false; refreshBar();
+}));
+window.addEventListener("hashchange", () => setTimeout(refreshBar, 0));
 $("form").addEventListener("input", refreshBar);
 $("src").addEventListener("input", refreshBar);
 $("form").addEventListener("submit", async (e) => {
@@ -445,7 +494,7 @@ function renderSeason() {
   $("kpis").replaceChildren(kpi("Water applied", f1(t.waterMm), "mm"), kpi("Lost to drainage", f1(sum("drainageMm")), "mm"),
     kpi("Crop stress", f1(sum("stressMmDays")), "mm·days"), kpi("Hours at wilting", String(sum("wiltHours")), "h", sum("wiltHours") > 0),
     kpi("Season cost", f1(t.cost), ""), kpi("Of the water budget", budgetShare(t.budgetUsedMm), "%"));
-  $("tabs").replaceChildren(...zs.map((z, i) => h("button", { class: "tab", type: "button", "aria-pressed": String(z.id === selected), onclick: () => { selected = z.id; renderSeason(); } }, h("i", { style: "background:" + ZONE_COLORS[i % 8] }), z.id)));
+  $("tabs").replaceChildren(...zs.map((z, i) => h("button", { class: "tab", type: "button", "aria-pressed": String(z.id === selected), onclick: () => { selected = z.id; renderSeason(); } }, h("i", { style: "background:" + ZONE_COLORS[i % 8] }), z.id, h("small", {}, f1(z.irrigationMm) + " mm" + (z.wiltHours ? " · " + z.wiltHours + " h wilting" : "")))));
   drawChart(); drawLog();
 }
 
@@ -471,7 +520,7 @@ function drawChart() {
   });
   /* irrigation bars for the selected zone */
   const ev = byZone[selected] || [], top = T + H1 + gap, maxMm = Math.max(10, ...ev.map((e) => Math.max(e.chosenMm, e.grantedMm)));
-  const y2 = (v) => top + H2 - (v / maxMm) * H2, bw = Math.max(1.5, (W - L - R) / Math.max(days, 1) * .7);
+  const y2 = (v) => top + H2 - (v / maxMm) * H2, bw = Math.min(14, Math.max(1.5, (W - L - R) / Math.max(days, 1) * .7));
   svg.append(s("line", { class: "grid", x1: L, x2: W - R, y1: top + H2, y2: top + H2 }));
   const zi = season.zones.findIndex((z) => z.id === selected), col = ZONE_COLORS[(zi < 0 ? 0 : zi) % 8];
   for (const e of ev) if (e.chosenMm > 0.05) {
@@ -491,17 +540,29 @@ function drawChart() {
     $("readout").replaceChildren(h("b", {}, selected + " · day " + d), "  soil " + f1(e.storageMm) + " mm · asked for " + f1(e.chosenMm) + " mm · granted " + f1(e.grantedMm) + " mm · " + e.source + (e.fired.length ? " · " + e.fired.join(", ") : ""));
   });
   hit.addEventListener("mouseleave", () => { cursor.setAttribute("opacity", 0); $("readout").replaceChildren(); });
+  hit.addEventListener("click", (m) => {
+    const r = svg.getBoundingClientRect(), px = (m.clientX - r.left) * (W / r.width);
+    markDay(Math.max(0, Math.min(days - 1, Math.round(((px - L) / (W - L - R)) * (days - 1)))), true);
+  });
   $("chart").replaceChildren(svg);
-  $("legend").replaceChildren(h("span", { style: "--c:" + col }, "water granted today"), h("span", { style: "--c:" + col + "55" }, "water asked for (the rest was held back by the budget)"), h("span", { style: "--c:var(--brass)" }, "soil limits"));
+  $("legend").replaceChildren(h("span", { style: "--c:" + col }, "water granted today"), h("span", { style: "--c:" + col + "55" }, "water asked for (the rest was held back by the budget)"), h("span", { style: "--c:var(--faint)" }, "soil limits (dotted)"));
 }
 
+let markedDay = null;
+function markDay(d, scroll) {
+  markedDay = d;
+  document.querySelectorAll("#log tr[data-day]").forEach((tr) => tr.classList.toggle("on", +tr.dataset.day === d));
+  const row = document.querySelector('#log tr[data-day="' + d + '"]'), wrap = document.querySelector(".log-wrap");
+  if (scroll && row) wrap.scrollTop = row.offsetTop - wrap.clientHeight / 2;
+}
 function drawLog() {
   const rows = season.events.filter((e) => e.zone === selected);
-  $("log-hint").textContent = selected + " · " + rows.length + " days";
+  $("log-hint").textContent = selected + " · " + rows.length + " days · click a day on the chart to find it here";
   const head = h("thead", {}, h("tr", {}, h("th", {}, "Day"), h("th", {}, "Soil mm"), h("th", {}, "Room mm"), h("th", {}, "Asked mm"), h("th", {}, "Granted mm"), h("th", {}, "By"), h("th", { class: "l" }, "Rules that fired")));
-  const body = h("tbody", {}, ...rows.map((e) => h("tr", {}, h("td", {}, e.day), h("td", {}, f1(e.storageMm)), h("td", {}, f1(e.imaxMm)), h("td", {}, f1(e.chosenMm)), h("td", {}, f1(e.grantedMm)),
+  const body = h("tbody", {}, ...rows.map((e) => h("tr", { "data-day": e.day, onclick: () => markDay(e.day, false) }, h("td", {}, e.day), h("td", {}, f1(e.storageMm)), h("td", {}, f1(e.imaxMm)), h("td", {}, f1(e.chosenMm)), h("td", {}, f1(e.grantedMm)),
     h("td", {}, h("span", { class: "src " + e.source }, e.source)), h("td", { class: "l" }, e.fired.join(", ") || "–", ...e.alerts.map((a) => h("div", { class: "alert" }, a))))));
   $("log").replaceChildren(head, body);
+  if (markedDay !== null) markDay(markedDay, false);
 }
 
 function renderCompare(c) {
