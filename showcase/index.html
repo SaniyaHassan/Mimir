@@ -82,8 +82,7 @@ figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; padding-top:
 .panel > header .spacer { flex: 1; }
 .body { padding: 4px 0 0; }
 .grid2 { display: grid; grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); gap: 36px; align-items: start; }
-.grid-season { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 36px; align-items: start; }
-@media (max-width: 960px) { .grid2, .grid-season { grid-template-columns: 1fr; } }
+@media (max-width: 960px) { .grid2 { grid-template-columns: 1fr; } }
 .stack { display: grid; gap: 34px; min-width: 0; }
 
 select, input[type=number] { background: var(--field); border: 1px solid var(--text); border-radius: 0; padding: 5px 10px; height: 38px; min-width: 0; }
@@ -114,16 +113,26 @@ button.primary:disabled { opacity: .55; cursor: progress; }
 .rule .w { grid-column: 1 / -1; font: 12.5px var(--mono); color: var(--muted); overflow-wrap: anywhere; }
 .rule .w em { color: var(--text); font-style: normal; font-weight: 700; }
 
-/* season */
-.controls { display: grid; gap: 14px; }
-.controls label { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
-.controls input { width: 100%; }
-.controls .go { display: grid; gap: 8px; margin-top: 4px; }
-.controls .go small { color: var(--muted); }
-details.adv { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); padding: 8px 0; }
-details.adv summary { cursor: pointer; color: var(--text); }
-details.adv label { display: flex; flex-direction: row; gap: 8px; align-items: flex-start; margin-top: 8px; }
-.err-banner { margin-top: 12px; padding: 8px 0; color: var(--danger); border-top: 2px solid var(--danger); display: none; }
+/* season: one settings bar pinned above the results */
+.setbar { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line-soft); padding: 4px 0 14px; margin: -12px 0 18px; }
+.setbar form { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) auto auto; gap: 14px; align-items: end; }
+.setbar label { display: grid; gap: 3px; font-size: 13px; color: var(--muted); min-width: 0; }
+.setbar input[type=number] { width: 100%; }
+.setbar label.toggle { display: flex; align-items: center; gap: 8px; height: 38px; color: var(--text); font-size: 14px; white-space: nowrap; cursor: pointer; }
+.setbar label.toggle input { width: 16px; height: 16px; margin: 0; flex: none; accent-color: var(--accent); }
+.setbar button.primary { height: 38px; min-width: 150px; }
+.setbar button.primary.attn { background: var(--accent); }
+.setbar .msgs { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; font-size: 13.5px; color: var(--muted); min-height: 20px; }
+.setbar .msgs .warn { color: var(--danger); }
+.setbar .msgs .stale { color: var(--accent); font-weight: 600; }
+@media (max-width: 900px) {
+  .setbar { position: static; }
+  .setbar form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .setbar button.primary { grid-column: 1 / -1; }
+}
+.results { transition: opacity .15s; }
+.results.busy, .results.old { opacity: .45; }
+.err-banner { margin-top: 8px; padding: 8px 0 0; color: var(--danger); border-top: 2px solid var(--danger); display: none; }
 .err-banner.on { display: block; }
 #res-hint { font-size: 14px; color: var(--muted); margin-bottom: 6px; }
 .kpis { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--line); }
@@ -246,29 +255,26 @@ footer.foot .sp { flex: 1; }
 
 <section data-page="season" hidden><div class="in page">
   <div class="lede"><h1>Run a season</h1><p>Every zone runs on its own thread and draws from one shared water budget. The same seed always gives the same weather.</p></div>
-  <div class="grid-season">
-    <div class="panel"><header><h2>Settings</h2></header><div class="body">
-      <form class="controls" id="form">
-        <label>Days<input type="number" name="days" value="60" min="1" max="400"></label>
-        <label>Zones<input type="number" name="zones" value="4" min="1" max="8"></label>
-        <label>Seed<input type="number" name="seed" value="2026"></label>
-        <label>Sensor fault rate<input type="number" name="fault" value="0.01" min="0" max="1" step="0.01"></label>
-        <label>Water budget, mm<input type="number" name="budget" value="100000" min="0"></label>
-        <details class="adv"><summary>Ask Gemini instead</summary>
-          <label><input type="checkbox" name="webhook" value="1"> Use the n8n webhook. Keep days × zones at 120 or less.</label>
-        </details>
-        <div class="go"><button class="primary" id="run" type="submit">Run season</button><small id="run-note"></small></div>
-      </form>
-      <div class="err-banner" id="err" role="alert"></div>
+  <div class="setbar">
+    <form id="form" aria-label="Season settings">
+      <label>Days<input type="number" name="days" value="60" min="1" max="400"></label>
+      <label>Zones<input type="number" name="zones" value="4" min="1" max="8"></label>
+      <label>Seed<input type="number" name="seed" value="2026"></label>
+      <label>Sensor fault rate<input type="number" name="fault" value="0.01" min="0" max="1" step="0.01"></label>
+      <label>Water budget, mm<input type="number" name="budget" value="100000" min="0"></label>
+      <label class="toggle" title="Ask Gemini through the n8n webhook. Days × zones must be 120 or less."><input type="checkbox" name="webhook" value="1"> Ask Gemini</label>
+      <button class="primary" id="run" type="submit">Run season</button>
+    </form>
+    <div class="msgs"><span id="res-hint">Showing: nothing yet</span><span id="stale" class="stale" hidden></span><span id="limit" class="warn" hidden></span></div>
+    <div class="err-banner" id="err" role="alert"></div>
+  </div>
+  <div class="stack results" id="results" aria-live="polite">
+    <div class="kpis" id="kpis"></div>
+    <div class="panel"><header><h2>Soil water</h2><span class="hint">choose a zone</span></header><div class="body">
+      <div class="tabs" id="tabs" role="group" aria-label="Zone"></div>
+      <div id="chart"></div><div class="readout" id="readout"></div><div class="legend" id="legend"></div>
     </div></div>
-    <div class="stack">
-      <div><div id="res-hint"></div><div class="kpis" id="kpis"></div></div>
-      <div class="panel"><header><h2>Soil water</h2><span class="hint">choose a zone</span></header><div class="body">
-        <div class="tabs" id="tabs" role="group" aria-label="Zone"></div>
-        <div id="chart"></div><div class="readout" id="readout"></div><div class="legend" id="legend"></div>
-      </div></div>
-      <div class="panel"><header><h2>Daily decisions</h2><span class="hint" id="log-hint"></span></header><div class="log-wrap"><table id="log"></table></div></div>
-    </div>
+    <div class="panel"><header><h2>Daily decisions</h2><span class="hint" id="log-hint"></span></header><div class="log-wrap"><table id="log"></table></div></div>
   </div>
 </div></section>
 
@@ -382,12 +388,42 @@ function jumpTo(line) {
 /* running a season */
 function params() { const q = {}; for (const [k, v] of new FormData($("form"))) q[k] = v; return q; }
 function showError(msg) { const b = $("err"); b.textContent = msg || ""; b.classList.toggle("on", !!msg); }
+/* what the results on screen were made from, so the page can say when the form no longer matches them */
+let shownKey = null, running = false, runBudget = 0;
+const GEMINI_MAX = 120;
+function runKey() { return JSON.stringify([params(), $("src").value]); }
+function describe(q, gemini) {
+  return q.days + " days · " + q.zones + (q.zones === "1" ? " zone" : " zones") + " · seed " + q.seed + " · " + (gemini ? "decided by Gemini" : "decided by your rules");
+}
+function refreshBar() {
+  const q = params(), gemini = q.webhook === "1", calls = (+q.days || 0) * (+q.zones || 0);
+  const over = gemini && calls > GEMINI_MAX;
+  $("limit").hidden = !over;
+  $("limit").textContent = over ? "Gemini: days × zones is " + calls + ", at most " + GEMINI_MAX + " allowed." : "";
+  const stale = !running && shownKey !== null && runKey() !== shownKey;
+  $("stale").hidden = !stale;
+  $("stale").textContent = stale ? "Settings or rules changed. Run to update." : "";
+  $("results").classList.toggle("old", stale);
+  const btn = $("run");
+  btn.disabled = running || over;
+  btn.classList.toggle("attn", stale);
+  btn.textContent = running ? "Running…" : stale ? "Update results" : "Run season";
+}
+$("form").addEventListener("input", refreshBar);
+$("src").addEventListener("input", refreshBar);
 $("form").addEventListener("submit", async (e) => {
   e.preventDefault(); showError("");
-  const btn = $("run"); btn.disabled = true; btn.textContent = "Running…";
-  try { season = await api("/api/simulate", $("src").value, params()); selected = season.zones[0].id; renderSeason(); }
-  catch (err) { showError(err.message); }
-  finally { btn.disabled = false; btn.textContent = "Run season"; }
+  if (running) return;
+  const q = params(), key = runKey(), gemini = q.webhook === "1";
+  running = true; refreshBar(); $("results").classList.add("busy");
+  $("res-hint").textContent = "Running " + describe(q, gemini).replace(" · decided", ", decided") + (gemini ? ". Gemini takes about 10 s a day." : "…");
+  try {
+    season = await api("/api/simulate", $("src").value, q); selected = season.zones[0].id; runBudget = +q.budget || 0;
+    shownKey = key; $("res-hint").textContent = "Showing: " + describe(q, season.proposer === "webhook"); renderSeason();
+  } catch (err) {
+    showError(err.message);
+    $("res-hint").textContent = shownKey ? "Showing: the last run" : "Showing: nothing yet";
+  } finally { running = false; $("results").classList.remove("busy"); refreshBar(); }
 });
 $("cmp").addEventListener("click", async () => {
   showError(""); const btn = $("cmp"); btn.disabled = true; btn.textContent = "Comparing…";
@@ -396,14 +432,19 @@ $("cmp").addEventListener("click", async () => {
   finally { btn.disabled = false; btn.textContent = "Compare with the paper's baselines"; }
 });
 
+function budgetShare(used) {
+  const cap = runBudget;
+  if (cap <= 0) return "0";
+  const pct = (used / cap) * 100;
+  return pct > 0 && pct < 0.1 ? "<0.1" : pct.toFixed(1);
+}
 function renderSeason() {
   const t = season.totals, zs = season.zones;
   const sum = (k) => zs.reduce((a, z) => a + z[k], 0);
   const kpi = (l, v, u, warn) => h("div", { class: "kpi" + (warn ? " warn" : "") }, h("div", {}, h("span", { class: "v" }, v), u ? h("span", { class: "u" }, u) : null), h("div", { class: "l" }, l));
   $("kpis").replaceChildren(kpi("Water applied", f1(t.waterMm), "mm"), kpi("Lost to drainage", f1(sum("drainageMm")), "mm"),
     kpi("Crop stress", f1(sum("stressMmDays")), "mm·days"), kpi("Hours at wilting", String(sum("wiltHours")), "h", sum("wiltHours") > 0),
-    kpi("Season cost", f1(t.cost), ""), kpi("Budget used", f1(t.budgetUsedMm), "mm"));
-  $("res-hint").textContent = season.days + " days · " + zs.length + " zones · " + (season.proposer === "webhook" ? "decided with the n8n webhook" : "decided by your rules");
+    kpi("Season cost", f1(t.cost), ""), kpi("Of the water budget", budgetShare(t.budgetUsedMm), "%"));
   $("tabs").replaceChildren(...zs.map((z, i) => h("button", { class: "tab", type: "button", "aria-pressed": String(z.id === selected), onclick: () => { selected = z.id; renderSeason(); } }, h("i", { style: "background:" + ZONE_COLORS[i % 8] }), z.id)));
   drawChart(); drawLog();
 }
